@@ -1,0 +1,136 @@
+package com.tm.jsso.service;
+
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.stereotype.Service;
+import com.tm.jsso.dao.entity.UserEntity;
+import com.tm.jsso.dao.repository.UserRepository;
+import com.tm.jsso.dto.AuthorizedUser;
+import com.tm.jsso.exception.AuthException;
+import com.tm.jsso.mapper.AuthorizedUserMapper;
+import com.tm.jsso.type.AuthErrorCode;
+import com.tm.jsso.type.AuthProvider;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class DefaultUserService implements UserService {
+
+    private final UserRepository userRepository;
+
+    @Override
+    public UserEntity save(OAuth2User userDto, AuthProvider provider) {
+        return switch (provider) {
+            case GITHUB -> this.saveUserFromGithub(userDto);
+            case GOOGLE -> this.saveUserFromGoogle(userDto);
+            case YANDEX -> this.saveUserFromYandex(userDto);
+        };
+    }
+
+    @Override
+    public AuthorizedUser saveAndMap(OAuth2User userDto, AuthProvider provider) {
+        UserEntity entity = this.save(userDto, provider);
+        return AuthorizedUserMapper.map(entity, provider);
+    }
+
+    private UserEntity saveUserFromGithub(OAuth2User userDto) {
+        String email = getEmailByAttribute(userDto, "email");
+        UserEntity user = this.userRepository.findByEmail(email);
+        if (user == null) {
+            user = new UserEntity();
+            user.setEmail(email);
+            user.setActive(true);
+        }
+
+        if (userDto.getAttribute("name") != null) {
+            String[] splitted = ((String) userDto.getAttribute("name")).split(" ");
+            user.setFirstName(splitted[0]);
+            if (splitted.length > 1) {
+                user.setSecondName(splitted[1]);
+            }
+            if (splitted.length > 2) {
+                user.setMiddleName(splitted[2]);
+            }
+        } else {
+            user.setFirstName(userDto.getAttribute("login"));
+            user.setSecondName(userDto.getAttribute("login"));
+        }
+
+        if (userDto.getAttribute("avatar_url") != null) {
+            user.setAvatarUrl(userDto.getAttribute("avatar_url"));
+        }
+        return userRepository.save(user);
+    }
+
+    private UserEntity saveUserFromGoogle(OAuth2User userDto) {
+        String email = getEmailByAttribute(userDto, "email");
+
+        UserEntity user = this.userRepository.findByEmail(email);
+        if (user == null) {
+            user = new UserEntity();
+            user.setEmail(email);
+            user.setActive(true);
+        }
+
+        if (userDto.getAttribute("given_name") != null) {
+            user.setFirstName(userDto.getAttribute("given_name"));
+        }
+
+        if (userDto.getAttribute("family_name") != null) {
+            user.setSecondName(userDto.getAttribute("family_name"));
+        }
+
+        if (userDto.getAttribute("picture") != null) {
+            user.setAvatarUrl(userDto.getAttribute("picture"));
+        }
+
+        return userRepository.save(user);
+    }
+
+    private UserEntity saveUserFromYandex(OAuth2User userDto) {
+        String email = getEmailByAttribute(userDto, "default_email");
+
+        UserEntity user = this.userRepository.findByEmail(email);
+        if (user == null) {
+            user = new UserEntity();
+            user.setEmail(email);
+            user.setActive(true);
+        }
+
+        if (userDto.getAttribute("first_name") != null) {
+            user.setFirstName(userDto.getAttribute("first_name"));
+        }
+
+        if (userDto.getAttribute("last_name") != null) {
+            user.setSecondName(userDto.getAttribute("last_name"));
+        }
+
+        if (userDto.getAttribute("default_avatar_id") != null) {
+            user.setAvatarUrl(userDto.getAttribute("default_avatar_id"));
+        }
+        if (userDto.getAttribute("birthday") != null) {
+            try {
+            user.setBirthday(LocalDate.parse(userDto.getAttribute("birthday"), DateTimeFormatter.ISO_LOCAL_DATE));
+            } catch (DateTimeParseException e) {
+                log.debug("Problem with parsing birthdate from Yandex");
+            }
+        }
+
+        return userRepository.save(user);
+    }
+
+    private String getEmailByAttribute(OAuth2User oAuth2User, String attrName) {
+        String email = oAuth2User.getAttribute(attrName);
+        if (email == null) {
+            throw new AuthException(AuthErrorCode.EMAIL_IS_EMPTY);
+        }
+        return email;
+    }
+
+}

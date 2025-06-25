@@ -18,3 +18,24 @@ spring:
       authorizationserver:
         issuer-url: http://localhost:7777
         introspection-endpoint: /oauth2/token-info
+      client:
+        registration:
+          github:
+            client-id: Ov23liGBkYMEI2okleV8
+            client-secret: ${GITHUB_CLIENT_SECRET}
+          google:
+            client-id: 465973171028-0svrbo8nbpcgeb0kg029rj1sugjefmol.apps.googleusercontent.com
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+          yandex:
+            provider: yandex
+            client-id: 9b8bde23f44b4db6906bac64c9ff8869
+            client-secret: ${YANDEX_CLIENT_SECRET}
+            redirect-uri: http://localhost:7777/login/oauth2/code/yandex
+            authorizationGrantType: authorization_code
+            clientName: Yandex
+        provider:
+          yandex:
+            authorization-uri: https://oauth.yandex.ru/authorize
+            token-uri: https://oauth.yandex.ru/token
+            user-name-attribute: default_email
+            userInfoUri: https://login.yandex.ru/info
