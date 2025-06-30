@@ -1,0 +1,22 @@
+server:
+  port: 9001
+
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        opaquetoken:
+          client-id: test-client
+          client-secret: test-client
+          introspection-uri: http://localhost:7777/oauth2/token-info
+
+logging:
+  level:
+    root: debug
+    javax:
+      management: error
+    org:
+      springframework:
+        security:
+          web:
+            FilterChainProxy: debug

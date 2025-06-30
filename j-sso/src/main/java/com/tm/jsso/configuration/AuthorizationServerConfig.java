@@ -1,8 +1,8 @@
 package com.tm.jsso.configuration;
 
-import com.tm.jsso.dto.AuthorizedUser;
 import com.tm.jsso.dto.IntrospectionPrincipal;
 import com.tm.jsso.dto.TokenInfoDto;
+import com.tm.jsso.dto.AuthorizedUser;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
