@@ -8,10 +8,40 @@ logging:
     sun.rmi: ERROR
     java.io: ERROR
     javax.management: ERROR
+    org.hibernate: DEBUG
+    org.hibernate.sql: TRACE
 
 spring:
+  profiles:
+    active: development
   application:
     name: j-sso
+  liquibase:
+    enabled: true
+    change-log: classpath:database/db.changelog.yml
+    contexts: dev, prod
+  datasource:
+    url: "jdbc:postgresql://localhost:5435/j-sso"
+    username: "user"
+    password: "user"
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-timeout: 3000
+      maximum-pool-size: 10
+      minimum-idle: 10
+      initialization-fail-timeout: 1
+      leak-detection-threshold: 0
+      pool-name: "HikariPool-j-sso"
+      register-mbeans: true
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+
 
   security:
     oauth2:
@@ -39,3 +69,19 @@ spring:
             token-uri: https://oauth.yandex.ru/token
             user-name-attribute: default_email
             userInfoUri: https://login.yandex.ru/info
+
+---
+spring:
+  config:
+    activate:
+      on-profile: production
+  liquibase:
+    contexts: prod
+
+---
+spring:
+  config:
+    activate:
+      on-profile: development
+  liquibase:
+    contexts: prod, dev

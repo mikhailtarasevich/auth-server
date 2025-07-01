@@ -1,4 +1,4 @@
-package com.tm.jsso.configuration;
+package com.tm.jsso.configuration.security;
 
 import lombok.Getter;
 import lombok.Setter;

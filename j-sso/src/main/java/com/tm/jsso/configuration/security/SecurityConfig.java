@@ -1,4 +1,4 @@
-package com.tm.jsso.configuration;
+package com.tm.jsso.configuration.security;
 
 import com.tm.jsso.service.CustomOAuth2UserService;
 import com.tm.jsso.service.DefaultUserDetailService;
@@ -11,10 +11,7 @@ import org.springframework.security.config.annotation.authentication.builders.Au
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 
@@ -30,6 +27,7 @@ public class SecurityConfig {
 
     private final CustomOAuth2UserService customOAuth2UserService;
     private final DefaultUserDetailService userDetailService;
+    private final PasswordEncoder passwordEncoder;
 
     @Bean
     public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) throws Exception {
@@ -37,7 +35,10 @@ public class SecurityConfig {
         SocialConfigurer socialConfigurer = new SocialConfigurer()
                 .oAuth2UserService(customOAuth2UserService);
 
-        http.getSharedObject(AuthenticationManagerBuilder.class).userDetailsService(userDetailService);
+        http.getSharedObject(AuthenticationManagerBuilder.class).
+                userDetailsService(userDetailService)
+                .passwordEncoder(passwordEncoder);
+
         http.with(socialConfigurer, customizer -> log.info("Applying SocialConfigurer with additional customizations"));
 
         return http.csrf(AbstractHttpConfigurer::disable)
