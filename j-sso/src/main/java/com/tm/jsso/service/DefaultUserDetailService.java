@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import com.tm.jsso.dao.entity.UserEntity;
 import com.tm.jsso.dao.repository.UserRepository;
 import com.tm.jsso.mapper.AuthorizedUserMapper;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -16,6 +17,7 @@ public class DefaultUserDetailService implements UserDetailsService {
     private final UserRepository userRepository;
 
     @Override
+    @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         UserEntity entity = userRepository.findByEmail(username);
         if (entity == null) {
@@ -23,4 +25,5 @@ public class DefaultUserDetailService implements UserDetailsService {
         }
         return AuthorizedUserMapper.map(entity, null);
     }
+
 }

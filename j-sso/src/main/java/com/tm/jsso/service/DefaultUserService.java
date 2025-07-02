@@ -1,6 +1,7 @@
 package com.tm.jsso.service;
 
 
+import com.tm.jsso.dao.repository.RoleRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.oauth2.core.user.OAuth2User;
@@ -12,10 +13,12 @@ import com.tm.jsso.exception.AuthException;
 import com.tm.jsso.mapper.AuthorizedUserMapper;
 import com.tm.jsso.type.AuthErrorCode;
 import com.tm.jsso.type.AuthProvider;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -23,8 +26,10 @@ import java.time.format.DateTimeParseException;
 public class DefaultUserService implements UserService {
 
     private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
 
     @Override
+    @Transactional
     public UserEntity save(OAuth2User userDto, AuthProvider provider) {
         return switch (provider) {
             case GITHUB -> this.saveUserFromGithub(userDto);
@@ -34,6 +39,7 @@ public class DefaultUserService implements UserService {
     }
 
     @Override
+    @Transactional
     public AuthorizedUser saveAndMap(OAuth2User userDto, AuthProvider provider) {
         UserEntity entity = this.save(userDto, provider);
         return AuthorizedUserMapper.map(entity, provider);
@@ -41,12 +47,7 @@ public class DefaultUserService implements UserService {
 
     private UserEntity saveUserFromGithub(OAuth2User userDto) {
         String email = getEmailByAttribute(userDto, "email");
-        UserEntity user = this.userRepository.findByEmail(email);
-        if (user == null) {
-            user = new UserEntity();
-            user.setEmail(email);
-            user.setActive(true);
-        }
+        UserEntity user = this.getEntityByEmail(email);
 
         if (userDto.getAttribute("name") != null) {
             String[] splitted = ((String) userDto.getAttribute("name")).split(" ");
@@ -71,12 +72,7 @@ public class DefaultUserService implements UserService {
     private UserEntity saveUserFromGoogle(OAuth2User userDto) {
         String email = getEmailByAttribute(userDto, "email");
 
-        UserEntity user = this.userRepository.findByEmail(email);
-        if (user == null) {
-            user = new UserEntity();
-            user.setEmail(email);
-            user.setActive(true);
-        }
+        UserEntity user = this.getEntityByEmail(email);
 
         if (userDto.getAttribute("given_name") != null) {
             user.setFirstName(userDto.getAttribute("given_name"));
@@ -96,12 +92,7 @@ public class DefaultUserService implements UserService {
     private UserEntity saveUserFromYandex(OAuth2User userDto) {
         String email = getEmailByAttribute(userDto, "default_email");
 
-        UserEntity user = this.userRepository.findByEmail(email);
-        if (user == null) {
-            user = new UserEntity();
-            user.setEmail(email);
-            user.setActive(true);
-        }
+        UserEntity user = this.getEntityByEmail(email);
 
         if (userDto.getAttribute("first_name") != null) {
             user.setFirstName(userDto.getAttribute("first_name"));
@@ -131,6 +122,21 @@ public class DefaultUserService implements UserService {
             throw new AuthException(AuthErrorCode.EMAIL_IS_EMPTY);
         }
         return email;
+    }
+
+    private UserEntity getEntityByEmail(String email) {
+        if (email == null) {
+            throw new AuthException(AuthErrorCode.EMAIL_IS_EMPTY);
+        }
+        UserEntity user = this.userRepository.findByEmail(email);
+        if (user == null) {
+            user = new UserEntity();
+            user.setEmail(email);
+            user.setActive(true);
+            // добавляем роль по умолчанию
+            user.setRoles(List.of(roleRepository.getDefaultRole()));
+        }
+        return user;
     }
 
 }
