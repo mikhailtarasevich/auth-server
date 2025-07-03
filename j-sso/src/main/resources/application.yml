@@ -41,13 +41,32 @@ spring:
       hibernate:
         format_sql: true
         use_sql_comments: true
-
+  session:
+    timeout: 1800
+    redis:
+      flush-mode: on_save
+      namespace: j-sso:session
+      save-mode: on_set_attribute
+  data:
+    redis:
+      client-name: j-sso_redis
+      client-type: lettuce
+      database: 0
+      host: localhost
+      port: 6379
+      password: qwerty12345678
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
 
   security:
     oauth2:
       authorizationserver:
         issuer-url: http://localhost:7777
         introspection-endpoint: /oauth2/token-info
+        authorization-ttl: 720000
+        authorization-consent-ttl: 720000
       client:
         registration:
           github:
