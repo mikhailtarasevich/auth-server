@@ -13,10 +13,13 @@
         <maven.compiler.target>19</maven.compiler.target>
         <maven.compiler.source>19</maven.compiler.source>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <build-date>${maven.build.timestamp}</build-date>
+        <maven.build.timestamp.format>yyyy-MM-dd HH:mm</maven.build.timestamp.format>
 
         <spring-boot.version>3.5.3</spring-boot.version>
         <security-oauth2-server.version>1.5.0</security-oauth2-server.version>
         <lombok.version>1.18.38</lombok.version>
+        <openapi.version>2.8.9</openapi.version>
     </properties>
 
     <parent>
@@ -29,6 +32,7 @@
     <modules>
         <module>j-sso</module>
         <module>j-service</module>
+        <module>j-swagger-ui</module>
     </modules>
 
     <dependencyManagement>
@@ -55,6 +59,45 @@
                 <version>${lombok.version}</version>
                 <scope>provided</scope>
             </dependency>
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>${openapi.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
+                <version>${openapi.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <configuration>
+                        <finalName>${project.name}</finalName>
+                    </configuration>
+                    <executions>
+                        <!-- Подключаем задачу создания build-info.properties файла-->
+                        <execution>
+                            <goals>
+                                <goal>build-info</goal>
+                            </goals>
+                            <configuration>
+                                <!-- Указываем дополнительные параметры: описание и время сборки-->
+                                <additionalProperties>
+                                    <description>${project.description}</description>
+                                    <build-date>${build-date}</build-date>
+                                </additionalProperties>
+                            </configuration>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
 </project>

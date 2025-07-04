@@ -11,6 +11,7 @@
     <packaging>jar</packaging>
 
     <name>j-service</name>
+    <description>Тестовый Resource Server</description>
     <url>http://maven.apache.org</url>
 
     <properties>
@@ -48,6 +49,19 @@
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
+        </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
 
 </project>

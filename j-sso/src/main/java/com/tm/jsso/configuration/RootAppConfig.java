@@ -1,5 +1,6 @@
 package com.tm.jsso.configuration;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -13,23 +14,28 @@ import org.springframework.web.filter.CorsFilter;
 @Slf4j
 @Configuration
 @EnableJpaRepositories(basePackages = "com.tm.jsso.dao.repository")
+@RequiredArgsConstructor
 public class RootAppConfig {
+
+    private final AppProperties.CorsProperties corsProperties;
 
     @Bean
     public FilterRegistrationBean<CorsFilter> corsFilter() {
         log.debug("CREATE CORS FILTER");
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        CorsConfiguration config = new CorsConfiguration();
+        corsProperties.getConfigs().forEach(configProperties -> {
+            CorsConfiguration config = new CorsConfiguration();
+            config.setAllowCredentials(configProperties.allowCredentials());
+            config.addAllowedOrigin(configProperties.allowedOrigins());
+            config.addAllowedOriginPattern(configProperties.allowedOriginPatterns());
+            config.addAllowedHeader(configProperties.allowedHeaders());
+            config.addExposedHeader(configProperties.exposedHeaders());
+            config.addAllowedMethod(configProperties.allowedMethods());
 
-        config.setAllowCredentials(true);
+            source.registerCorsConfiguration(configProperties.pattern(), config);
 
-        config.addAllowedOrigin("http://127.0.0.1:8080");
-        config.addAllowedOrigin("http://localhost:8080");
-        config.addAllowedHeader(CorsConfiguration.ALL);
-        config.addExposedHeader(CorsConfiguration.ALL);
-        config.addAllowedMethod(CorsConfiguration.ALL);
+        });
 
-        source.registerCorsConfiguration("/**", config);
         FilterRegistrationBean<CorsFilter> bean = new FilterRegistrationBean<>(new CorsFilter(source));
         bean.setOrder(Ordered.HIGHEST_PRECEDENCE);
 

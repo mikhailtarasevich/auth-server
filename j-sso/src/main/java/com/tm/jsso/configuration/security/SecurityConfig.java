@@ -15,7 +15,6 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
-
 /**
  * Собственная конфигурация безопасности модуля SSO
  */
@@ -30,6 +29,12 @@ public class SecurityConfig {
     private final CustomOAuth2UserService customOAuth2UserService;
     private final DefaultUserDetailService userDetailService;
     private final PasswordEncoder passwordEncoder;
+
+    private final String[] PERMIT_ALL_ENDPOINTS = new String[]{
+            "/v3/api-docs",
+            "/swagger-ui/**",
+            "/v3/api-docs/swagger-config"
+    };
 
     @Bean
     public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) throws Exception {
@@ -46,7 +51,9 @@ public class SecurityConfig {
         return http.csrf(AbstractHttpConfigurer::disable)
                 .oauth2Login(Customizer.withDefaults())
                 .authorizeHttpRequests(authorize ->
-                        authorize.anyRequest().authenticated()
+                        authorize
+                                .requestMatchers(PERMIT_ALL_ENDPOINTS).permitAll()
+                                .anyRequest().authenticated()
                 ).formLogin(Customizer.withDefaults())
                 .build();
     }

@@ -1,0 +1,5 @@
+databaseChangeLog:
+  #  Data
+  - include:
+      file: data/system-oauth2-clients-data.sql
+      relativeToChangelogFile: true

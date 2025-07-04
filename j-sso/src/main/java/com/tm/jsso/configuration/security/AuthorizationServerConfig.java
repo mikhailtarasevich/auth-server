@@ -38,6 +38,12 @@ public class AuthorizationServerConfig {
     private final AuthorizationServerProperties authorizationServerProperties;
     private final OAuth2AuthorizationService oAuth2AuthorizationService;
 
+    private final String[] PERMIT_ALL_ENDPOINTS = new String[]{
+            "/v3/api-docs",
+            "/swagger-ui/**",
+            "/v3/api-docs/swagger-config"
+    };
+
     @Bean
     @Order(Ordered.HIGHEST_PRECEDENCE)
     public SecurityFilterChain authServerSecurityFilterChain(HttpSecurity http) throws Exception {
@@ -52,7 +58,9 @@ public class AuthorizationServerConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/login")))
                 .authorizeHttpRequests((authorize) ->
-                        authorize.anyRequest().authenticated()
+                        authorize
+                                .requestMatchers(PERMIT_ALL_ENDPOINTS).permitAll()
+                                .anyRequest().authenticated()
                 );
         return http.build();
     }
