@@ -15,5 +15,7 @@ public class AuthorizationServerProperties {
     private String introspectionEndpoint;
     private long authorizationTtl;
     private long authorizationConsentTtl;
+    private String authenticationSuccessUrl;
+    private String customHandlerHeaderName;
 
 }

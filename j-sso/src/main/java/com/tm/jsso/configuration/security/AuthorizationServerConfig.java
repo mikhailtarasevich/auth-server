@@ -32,17 +32,19 @@ import java.io.IOException;
 @Configuration(proxyBeanMethods = false)
 public class AuthorizationServerConfig {
 
+    public static final String LOGIN_PAGE = "/login";
+    public static final String[] PERMIT_ALL_PATTERNS = {
+            LOGIN_PAGE,
+            "/static/**"
+    };
+
     private final static String principalAttributeKey = "java.security.Principal";
 
     private final MappingJackson2HttpMessageConverter mappingJackson2HttpMessageConverter;
     private final AuthorizationServerProperties authorizationServerProperties;
     private final OAuth2AuthorizationService oAuth2AuthorizationService;
 
-    private final String[] PERMIT_ALL_ENDPOINTS = new String[]{
-            "/v3/api-docs",
-            "/swagger-ui/**",
-            "/v3/api-docs/swagger-config"
-    };
+
 
     @Bean
     @Order(Ordered.HIGHEST_PRECEDENCE)
@@ -56,10 +58,10 @@ public class AuthorizationServerConfig {
                 .securityMatcher(authorizationServerConfigurer.getEndpointsMatcher())
                 .with(authorizationServerConfigurer, Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
-                .exceptionHandling(ex -> ex.authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/login")))
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint(LOGIN_PAGE)))
                 .authorizeHttpRequests((authorize) ->
                         authorize
-                                .requestMatchers(PERMIT_ALL_ENDPOINTS).permitAll()
+                                .requestMatchers(PERMIT_ALL_PATTERNS).permitAll()
                                 .anyRequest().authenticated()
                 );
         return http.build();

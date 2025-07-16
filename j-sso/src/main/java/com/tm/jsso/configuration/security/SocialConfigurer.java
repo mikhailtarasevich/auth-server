@@ -11,6 +11,8 @@ import org.springframework.security.web.authentication.AuthenticationFailureHand
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 
+import static com.tm.jsso.configuration.security.AuthorizationServerConfig.LOGIN_PAGE;
+
 @Setter
 @Accessors(chain = true, fluent = true)
 public class SocialConfigurer extends AbstractHttpConfigurer<SocialConfigurer, HttpSecurity> {
@@ -31,6 +33,7 @@ public class SocialConfigurer extends AbstractHttpConfigurer<SocialConfigurer, H
             if (this.failureHandler != null) {
                 oauth2Login.failureHandler(this.failureHandler);
             }
+            oauth2Login.loginPage(LOGIN_PAGE);
         });
     }
 

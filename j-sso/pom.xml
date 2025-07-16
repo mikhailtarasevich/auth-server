@@ -14,6 +14,55 @@
     <description>Единый сервис аутентификации пользователей</description>
     <url>http://maven.apache.org</url>
 
+    <properties>
+        <build-client.phrase>disable</build-client.phrase>
+        <copy-client-build.phrase>disable</copy-client-build.phrase>
+        <client-build-command.param>build-dev-java</client-build-command.param>
+    </properties>
+
+    <profiles>
+        <!-- Профиль для сборки и копирования frontend приложения-->
+        <profile>
+            <id>client-build-and-copy</id>
+            <properties>
+                <build-client.phrase>generate-resources</build-client.phrase>
+                <copy-client-build.phrase>generate-resources</copy-client-build.phrase>
+            </properties>
+        </profile>
+        <!-- Профиль для только копирования frontend приложения-->
+        <profile>
+            <id>client-only-copy</id>
+            <properties>
+                <build-client.phrase>non</build-client.phrase>
+                <copy-client-build.phrase>generate-resources</copy-client-build.phrase>
+            </properties>
+        </profile>
+        <!-- Стандартный профиль сборки для dev среды, по умолчанию активен-->
+        <profile>
+            <id>dev</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+            <properties>
+                <client-build-command.param>build-dev-java</client-build-command.param>
+            </properties>
+        </profile>
+        <!-- Стандартный профиль сборки для test среды-->
+        <profile>
+            <id>test</id>
+            <properties>
+                <client-build-command.param>build-test</client-build-command.param>
+            </properties>
+        </profile>
+        <!-- Стандартный профиль сборки для production среды-->
+        <profile>
+            <id>prod</id>
+            <properties>
+                <client-build-command.param>build-prod</client-build-command.param>
+            </properties>
+        </profile>
+    </profiles>
+
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -79,6 +128,10 @@
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
 
         <dependency>
             <groupId>org.projectlombok</groupId>
@@ -92,6 +145,99 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>com.github.eirslett</groupId>
+                <artifactId>frontend-maven-plugin</artifactId>
+                <executions>
+                    <!-- Установка Node и NPM для сборки фронта-->
+                    <execution>
+                        <id>install node and npm</id>
+                        <goals>
+                            <goal>install-node-and-npm</goal>
+                        </goals>
+                        <phase>${build-client.phrase}</phase>
+                    </execution>
+                    <!-- Выполнение задачи установки зависимостей для фронта-->
+                    <execution>
+                        <id>npm install</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>${build-client.phrase}</phase>
+                        <configuration>
+                            <workingDirectory>client</workingDirectory>
+                            <arguments>install</arguments>
+                        </configuration>
+                    </execution>
+                    <!-- Сборка фронта-->
+                    <execution>
+                        <id>npm build</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>${build-client.phrase}</phase>
+                        <configuration>
+                            <workingDirectory>client</workingDirectory>
+                            <arguments>run ${client-build-command.param}</arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+                <configuration>
+                    <nodeVersion>v16.20.1</nodeVersion>
+                    <npmVersion>9.7.2</npmVersion>
+                    <nodeDownloadRoot>https://nodejs.org/dist/</nodeDownloadRoot>
+                    <npmDownloadRoot>https://registry.npmjs.org/npm/-/</npmDownloadRoot>
+                    <installDirectory>.node</installDirectory>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <!-- Копирование index.html файла из client/dist в target/classes/templates-->
+                    <execution>
+                        <id>copy-templates</id>
+                        <phase>${copy-client-build.phrase}</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${basedir}/target/classes/templates</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${basedir}/client/dist</directory>
+                                    <includes>
+                                        <include>index.html</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                    <!-- Копирование js, css, images и т.д. из client/dist в target/classes/static-->
+                    <execution>
+                        <id>copy-static</id>
+                        <phase>${copy-client-build.phrase}</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${basedir}/target/classes/static</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${basedir}/client/dist</directory>
+                                    <includes>
+                                        <include>favicon.ico</include>
+                                        <include>js/**</include>
+                                        <include>css/**</include>
+                                        <include>img/**</include>
+                                        <include>fonts/**</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
         <resources>
