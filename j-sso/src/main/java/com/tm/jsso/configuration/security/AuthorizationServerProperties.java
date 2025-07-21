@@ -17,5 +17,6 @@ public class AuthorizationServerProperties {
     private long authorizationConsentTtl;
     private String authenticationSuccessUrl;
     private String customHandlerHeaderName;
+    private String resetPasswordEndpoint;
 
 }

@@ -22,4 +22,7 @@ public interface UserService {
 
     UserEntity firstActivation(UUID userId, String password);
 
+    UserEntity findByEmail(String email);
+
+    void changePassword(String email, String newPassword);
 }

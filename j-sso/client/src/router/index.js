@@ -2,7 +2,8 @@ import {createRouter, createWebHistory} from 'vue-router';
 import SignView from '../views/sign-view/sign-view';
 import LoginForm from '../views/sign-view/login/login';
 import HomeView from '../views/home/home.vue';
-import RegistrationForm from '../views/sign-view/registration/registration.vue'
+import RegistrationForm from '../views/sign-view/registration/registration.vue';
+import ResetPasswordForm from '@/views/sign-view/reset-password/reset-password.vue';
 import store from "@/store";
 
 const routes = [
@@ -23,6 +24,11 @@ const routes = [
                 name: 'registration',
                 component: RegistrationForm,
             },
+            {
+                path: 'reset-password',
+                name: 'reset-password',
+                component: ResetPasswordForm,
+            }
         ]
     },
     {
@@ -55,7 +61,7 @@ router.beforeEach((to, from, next) => {
         // success handler перенаправляет нас на страницу /home. Но так как, данное приложение не загрузило ещё
         // текущего пользователя, то оно нас просто перенаправит на страницу логина.
         // Поэтому, обработка неавторизованной сессии в home вынесена в сам компонент home.vue.
-        if (!store.getters.isAuth && !["login", "registration", "home"].includes(to.name)) {
+        if (!store.getters.isAuth && !["login", "registration", "home", "reset-password"].includes(to.name)) {
             router.replace({name: 'login'});
             return;
         }

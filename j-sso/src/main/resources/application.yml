@@ -100,6 +100,7 @@ spring:
         authorization-consent-ttl: 720000
         authentication-success-url: http://localhost:7777/home
         custom-handler-header-name: J-Sso-Next-Location
+        reset-password-endpoint: /client/auth/reset-password
       client:
         registration:
           github:

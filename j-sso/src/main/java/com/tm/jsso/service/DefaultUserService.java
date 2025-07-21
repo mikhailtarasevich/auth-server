@@ -88,6 +88,30 @@ public class DefaultUserService implements UserService {
     }
 
     /**
+     * Находит пользователя на основе переданного email
+     *
+     * @param email
+     * @return
+     */
+    @Override
+    public UserEntity findByEmail(String email) {
+        return userRepository.findByEmail(email);
+    }
+
+    /**
+     * Сменить пароль у пользователя с указанным email
+     */
+    @Override
+    public void changePassword(String email, String password) {
+        UserEntity user = this.userRepository.findByEmail(email);
+        if (user == null) {
+            throw new RegistrationException("$user.not.found");
+        }
+        user.setPasswordHash(passwordEncoder.encode(password));
+        userRepository.save(user);
+    }
+
+    /**
      * Создание пользователя на основе регистрационных данных. Пользователь будет не активирован.
      *
      * @param userDto данные указанные при регистрации

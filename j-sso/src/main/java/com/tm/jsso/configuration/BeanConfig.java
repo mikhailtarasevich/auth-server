@@ -3,8 +3,10 @@ package com.tm.jsso.configuration;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tm.jsso.components.OTPStore;
 import com.tm.jsso.components.RegistrationStore;
+import com.tm.jsso.components.ResetPasswordStore;
 import com.tm.jsso.components.impl.RedisOTPStore;
 import com.tm.jsso.components.impl.RedisRegistrationStore;
+import com.tm.jsso.components.impl.RedisResetPasswordStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -48,6 +50,15 @@ public class BeanConfig {
         ObjectMapper objectMapper
     ) {
         return new RedisRegistrationStore(otpStoreConfig.cookieMaxAge(), redisTemplate, objectMapper);
+    }
+
+    @Bean
+    public ResetPasswordStore resetPasswordStore(
+        OTPStore.Config otpStoreConfig,
+        StringRedisTemplate redisTemplate,
+        ObjectMapper objectMapper
+    ) {
+        return new RedisResetPasswordStore(otpStoreConfig.cookieMaxAge(), redisTemplate, objectMapper);
     }
 
 }
