@@ -53,7 +53,7 @@
         components: {ClientOauth2Form, FormWrapper, Form},
         setup() {
             const store = useStore();
-            const router = useRouter()
+            const router = useRouter();
             let username = ref(null);
             let password = ref(null);
             let passwordType = ref("password");
@@ -88,6 +88,12 @@
             let goToResetPassword = () => {
                 console.log("click to reset password");
             };
+
+            onMounted(() => {
+                // reset state for registration process
+                store.dispatch('setRegistrationData', null);
+                store.dispatch('setRegistrationStep', 0);
+            });
 
             return {
                 // data

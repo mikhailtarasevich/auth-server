@@ -11,7 +11,7 @@ import org.springframework.security.web.authentication.AuthenticationFailureHand
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 
-import static com.tm.jsso.configuration.security.AuthorizationServerConfig.LOGIN_PAGE;
+import static com.tm.jsso.configuration.security.SecurityConfig.LOGIN_PAGE;
 
 @Setter
 @Accessors(chain = true, fluent = true)

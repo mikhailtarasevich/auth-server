@@ -20,6 +20,8 @@
         <security-oauth2-server.version>1.5.0</security-oauth2-server.version>
         <lombok.version>1.18.38</lombok.version>
         <openapi.version>2.8.9</openapi.version>
+        <d-email.version>0.0.1</d-email.version>
+        <guava.version>33.4.8-jre</guava.version>
     </properties>
 
     <parent>
@@ -68,6 +70,16 @@
                 <groupId>org.springdoc</groupId>
                 <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
                 <version>${openapi.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ru.dlabs71.library</groupId>
+                <artifactId>d-email</artifactId>
+                <version>${d-email.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>${guava.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

@@ -15,6 +15,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -50,7 +51,7 @@ public class UserEntity extends VersionedBusinessEntity<UUID> {
             joinColumns = @JoinColumn(name = "user_id"),
             inverseJoinColumns = @JoinColumn(name = "role_id")
     )
-    public List<RoleEntity> roles;
+    public List<RoleEntity> roles = new ArrayList<>();
 
     @Override
     public UUID getId() {

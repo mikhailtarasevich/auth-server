@@ -21,8 +21,6 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationFailureHandler;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 
-import static com.tm.jsso.configuration.security.AuthorizationServerConfig.LOGIN_PAGE;
-
 /**
  * Собственная конфигурация безопасности модуля SSO
  */
@@ -33,6 +31,16 @@ import static com.tm.jsso.configuration.security.AuthorizationServerConfig.LOGIN
 @Configuration(proxyBeanMethods = false)
 @Slf4j
 public class SecurityConfig {
+
+    public static final String LOGIN_PAGE = "/client/auth/login";
+    public static final String LOGIN_PROCESSING_URL = "/login";
+    public static final String[] PERMIT_ALL_PATTERNS = {
+            LOGIN_PAGE,
+            "/error**",
+            "/static/**",
+            "/client/**",
+            "/registration/**"
+    };
 
     private final CustomOAuth2UserService customOAuth2UserService;
     private final DefaultUserDetailService userDetailService;
@@ -61,9 +69,10 @@ public class SecurityConfig {
                 .oauth2Login(Customizer.withDefaults())
                 .authorizeHttpRequests(authorize ->
                         authorize
-                                .requestMatchers(AuthorizationServerConfig.PERMIT_ALL_PATTERNS).permitAll()
+                                .requestMatchers(PERMIT_ALL_PATTERNS).permitAll()
                                 .anyRequest().authenticated()
                 ).formLogin(configurer -> configurer.loginPage(LOGIN_PAGE)
+                        .loginProcessingUrl(LOGIN_PROCESSING_URL)
                         .successHandler(loginRequestSuccessHandler)
                         .failureHandler(failureHandler))
                 .build();

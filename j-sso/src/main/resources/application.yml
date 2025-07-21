@@ -1,5 +1,7 @@
 server:
   port: 7777
+  error:
+    include-stacktrace: always
 
 logging:
   level:
@@ -96,8 +98,7 @@ spring:
         introspection-endpoint: /oauth2/token-info
         authorization-ttl: 720000
         authorization-consent-ttl: 720000
-        authentication-success-url: http://127.0.0.1:8080/
-#        authentication-success-url: http://localhost:7777/
+        authentication-success-url: http://localhost:7777/home
         custom-handler-header-name: J-Sso-Next-Location
       client:
         registration:
@@ -120,6 +121,21 @@ spring:
             token-uri: https://oauth.yandex.ru/token
             user-name-attribute: default_email
             userInfoUri: https://login.yandex.ru/info
+
+d-email:
+  email: ${JSSO_SMTP_EMAIL}
+  password: ${JSSO_SMTP_EMAIL_PASSWORD}
+  name: jsso-mail
+  host: smtp.yandex.ru
+  port: 465
+  extra-properties:
+    "[mail.smtp.auth]": "true"
+    "[mail.smtp.ssl.enable]": "true"
+
+otp-store:
+  cookie-name: dl-sso-temporary-session
+  cookie-domain: localhost
+  cookie-max-age: 180
 
 ---
 spring:

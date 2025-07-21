@@ -18,6 +18,7 @@
         <build-client.phrase>disable</build-client.phrase>
         <copy-client-build.phrase>disable</copy-client-build.phrase>
         <client-build-command.param>build-dev-java</client-build-command.param>
+        <eirslett-frontend-maven-plugin.version>1.15.1</eirslett-frontend-maven-plugin.version>
     </properties>
 
     <profiles>
@@ -137,6 +138,15 @@
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
         </dependency>
+
+        <dependency>
+            <groupId>ru.dlabs71.library</groupId>
+            <artifactId>d-email</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+        </dependency>
     </dependencies>
 
     <build>
@@ -149,6 +159,7 @@
             <plugin>
                 <groupId>com.github.eirslett</groupId>
                 <artifactId>frontend-maven-plugin</artifactId>
+                <version>${eirslett-frontend-maven-plugin.version}</version>
                 <executions>
                     <!-- Установка Node и NPM для сборки фронта-->
                     <execution>

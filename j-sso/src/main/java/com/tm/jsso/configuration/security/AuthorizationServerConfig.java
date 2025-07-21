@@ -28,15 +28,12 @@ import org.springframework.security.web.authentication.LoginUrlAuthenticationEnt
 
 import java.io.IOException;
 
+import static com.tm.jsso.configuration.security.SecurityConfig.LOGIN_PAGE;
+import static com.tm.jsso.configuration.security.SecurityConfig.PERMIT_ALL_PATTERNS;
+
 @RequiredArgsConstructor
 @Configuration(proxyBeanMethods = false)
 public class AuthorizationServerConfig {
-
-    public static final String LOGIN_PAGE = "/login";
-    public static final String[] PERMIT_ALL_PATTERNS = {
-            LOGIN_PAGE,
-            "/static/**"
-    };
 
     private final static String principalAttributeKey = "java.security.Principal";
 

@@ -2,8 +2,11 @@ package com.tm.jsso.service;
 
 
 import com.tm.jsso.dao.repository.RoleRepository;
+import com.tm.jsso.dto.RegistrationDto;
+import com.tm.jsso.exception.RegistrationException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 import com.tm.jsso.dao.entity.UserEntity;
@@ -19,6 +22,9 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -27,6 +33,7 @@ public class DefaultUserService implements UserService {
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     @Transactional
@@ -43,6 +50,84 @@ public class DefaultUserService implements UserService {
     public AuthorizedUser saveAndMap(OAuth2User userDto, AuthProvider provider) {
         UserEntity entity = this.save(userDto, provider);
         return AuthorizedUserMapper.map(entity, provider);
+    }
+
+    @Override
+    public boolean existByEmail(String email) {
+        return Objects.nonNull(userRepository.findByEmail(email));
+    }
+
+    /**
+     * Создать пользователя и сразу активировать
+     */
+    @Override
+    @Transactional
+    public UserEntity saveAndActivateUser(RegistrationDto userDto) {
+        UserEntity user = this.saveUser(userDto);
+        user = this.firstActivation(user.getId(), userDto.getPassword());
+        return user;
+    }
+
+    /**
+     * Активация пользователя
+     *
+     * @param userId   уникальный идентификатор пользователя
+     * @param password пароль пользователя
+     */
+    @Override
+    @Transactional
+    public UserEntity firstActivation(UUID userId, String password) {
+        Optional<UserEntity> userEntityOptional = this.userRepository.findById(userId);
+        if (userEntityOptional.isEmpty()) {
+            throw new RegistrationException("$user.not.found");
+        }
+        UserEntity userEntity = userEntityOptional.get();
+        userEntity.setPasswordHash(passwordEncoder.encode(password));
+        userEntity.setActive(true);
+        return userRepository.save(userEntity);
+    }
+
+    /**
+     * Создание пользователя на основе регистрационных данных. Пользователь будет не активирован.
+     *
+     * @param userDto данные указанные при регистрации
+     */
+    @Override
+    @Transactional
+    public UserEntity saveUser(RegistrationDto userDto) {
+        this.validateRegistrationDto(userDto);
+        UserEntity user = new UserEntity();
+        user.setEmail(userDto.getEmail());
+        user.setFirstName(userDto.getFirstName());
+        user.setLastName(userDto.getSecondName());
+        user.setMiddleName(userDto.getMiddleName());
+        user.setBirthday(userDto.getBirthday());
+        user.setActive(false);
+        user.getRoles().add(roleRepository.getDefaultRole());
+        return userRepository.save(user);
+    }
+
+    /**
+     * Валидация регистрационных данных
+     */
+    private void validateRegistrationDto(RegistrationDto dto) {
+        if (dto.getEmail() == null) {
+            throw new RegistrationException("$validation.email");
+        }
+        if (dto.getFirstName() == null) {
+            throw new RegistrationException("$validation.firstname");
+        }
+        if (dto.getSecondName() == null) {
+            throw new RegistrationException("$validation.lastname");
+        }
+        if (dto.getPassword() == null) {
+            throw new RegistrationException("$validation.password");
+        }
+
+        UserEntity user = this.userRepository.findByEmail(dto.getEmail());
+        if (user != null) {
+            throw new RegistrationException("$account.already.exist");
+        }
     }
 
     private UserEntity saveUserFromGithub(OAuth2User userDto) {
